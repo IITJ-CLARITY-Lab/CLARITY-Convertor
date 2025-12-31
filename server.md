@@ -23,9 +23,17 @@ cd clarity-convertor
 ```
 
 ## 3. Environment Configuration
-Adjust variables in `docker-compose.yml` if you need custom secrets or database credentials:
+Edit `docker-compose.yml` to suit the server:
 - `SECRET_KEY` for JWT signing.
-- `OLLAMA_API_URL` if the Ollama service runs elsewhere.
+- `REACT_APP_API_BASE_URL` build arg under the `frontend` service (defaults to `/api`, matching the bundled nginx proxy).
+- `OLLAMA_API_URL` under the `backend` service if Ollama runs outside the Compose stack. Use a resolvable hostname or IP and the port where Ollama listens (e.g. `http://clarity.iitj.ac.in:11434`). When targeting the host machine from inside Docker on Linux, add:
+  ```yaml
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  ```
+  and set `OLLAMA_API_URL` to `http://host.docker.internal:11434`.
+
+The built-in nginx configuration proxies `/api/*` back to the FastAPI service, so browser calls automatically reach the backend without exposing port 8000 publicly unless you want direct API access.
 
 ## 4. Build and Run
 ```bash
@@ -66,7 +74,12 @@ Then update DNS or load balancer rules accordingly.
 
 ## 6. Verify
 - Visit `http://<server-ip>:3000` in a browser.
-- Confirm API health at `http://<server-ip>:8000/` or `http://<server-ip>:8000/docs`.
+- Confirm API health at `http://<server-ip>:3000/api/` (proxied) or directly at `http://<server-ip>:8000/` / `/docs` if that port is exposed.
+- If Ollama runs externally, verify connectivity from the backend container:
+  ```bash
+  docker compose exec backend curl -sS http://host.docker.internal:11434/api/tags
+  ```
+  Replace the URL with the hostname/IP you configured.
 - Log in with the seeded admin account (`lakshay` / `1312`), then update the password immediately.
 
 ## 7. Maintenance
