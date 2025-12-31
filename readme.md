@@ -4,7 +4,7 @@ CLARITY Convertor is a PDF-to-structured-data tool with a React frontend and a F
 
 ## Features
 - Authenticated dashboard with persistent sessions and dark/light theme toggle
-- Secure PDF upload with streaming writes and per-page text extraction
+- Secure PDF upload with streaming writes and per-page LaTeX conversion via Ollama
 - Conversion history with per-page structured output and deletion controls
 - Admin management for activating users and adjusting roles
 - Ollama model discovery integration for configurable conversion models
@@ -21,7 +21,7 @@ CLARITY Convertor is a PDF-to-structured-data tool with a React frontend and a F
    docker-compose down
    ```
 
-Uploads and database data persist in the project directory. To remove them completely, delete the `backend/uploads/` folder and the named Docker volume `postgres_data`.
+Uploads and database data persist in the project directory. To remove them completely, delete the `backend/uploads/` folder and the named Docker volume `postgres_data`. The conversion stage now renders each PDF page to PNG using Poppler (`pdf2image`) before sending it to Ollama, so ensure Poppler is installed when running outside Docker.
 
 ## Local Development (without Docker)
 - **Backend**
@@ -30,6 +30,8 @@ Uploads and database data persist in the project directory. To remove them compl
   python -m venv .venv
   source .venv/bin/activate
   pip install -r requirements.txt
+  # Poppler dependency for pdf2image (Debian/Ubuntu)
+  sudo apt install poppler-utils
   uvicorn app.main:app --reload
   ```
 - **Frontend**
@@ -40,6 +42,14 @@ Uploads and database data persist in the project directory. To remove them compl
   ```
 
 Update the API base URLs in the frontend as needed when running on non-default hosts.
+
+## Environment Highlights
+- `OLLAMA_API_URL` — base URL for the Ollama service (`http://host.docker.internal:11434` inside Docker).
+- `OLLAMA_TIMEOUT_SECONDS` — per-request timeout (seconds). Set to `0` or a negative number to disable the limit for long-running conversions.
+- `REACT_APP_API_BASE_URL` — frontend build-time override (defaults to `/api` so nginx proxies to the backend).
+
+## Future Work
+See `future_improvements.md` for a roadmap toward asynchronous conversions, richer progress feedback, and operational tooling.
 
 ## Documentation
 - `documentation.md` &mdash; in-depth architecture and API details

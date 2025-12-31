@@ -32,6 +32,22 @@ Edit `docker-compose.yml` to suit the server:
     - "host.docker.internal:host-gateway"
   ```
   and set `OLLAMA_API_URL` to `http://host.docker.internal:11434`.
+- `OLLAMA_TIMEOUT_SECONDS` controls the per-request timeout between the backend and Ollama. Set it to `0` (default) to disable the timeout, or a positive value in seconds for an upper bound.
+
+If Ollama runs directly on the host, ensure it listens on all interfaces:
+```bash
+sudo mkdir -p /etc/systemd/system/ollama.service.d
+sudo tee /etc/systemd/system/ollama.service.d/override.conf >/dev/null <<'EOF'
+[Service]
+Environment="OLLAMA_HOST=0.0.0.0"
+EOF
+sudo systemctl daemon-reload
+sudo systemctl restart ollama
+```
+Verify the listener:
+```bash
+sudo ss -tulpn | grep 11434
+```
 
 The built-in nginx configuration proxies `/api/*` back to the FastAPI service, so browser calls automatically reach the backend without exposing port 8000 publicly unless you want direct API access.
 
@@ -80,6 +96,7 @@ Then update DNS or load balancer rules accordingly.
   docker compose exec backend curl -sS http://host.docker.internal:11434/api/tags
   ```
   Replace the URL with the hostname/IP you configured.
+- Use `check_ollama_endpoint.py` for a more detailed connectivity check if needed.
 - Log in with the seeded admin account (`lakshay` / `1312`), then update the password immediately.
 
 ## 7. Maintenance
@@ -93,3 +110,4 @@ Then update DNS or load balancer rules accordingly.
 - Restrict Postgres to local connections unless remote clients are required.
 - Run the frontend behind a reverse proxy (Caddy/nginx) that terminates TLS and handles domain routing.
 - Enable automatic Docker updates or rebuild the stack regularly to pick up security patches.
+- Monitor Ollama availability; large PDFs can take several minutes per conversion, so keep `OLLAMA_TIMEOUT_SECONDS` aligned with your expectations and watch backend logs for 504 responses.

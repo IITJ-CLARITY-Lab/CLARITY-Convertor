@@ -10,3 +10,5 @@ email-validator
 python-multipart
 PyPDF2
 requests
+pdf2image
+pillow

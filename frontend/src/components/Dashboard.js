@@ -380,24 +380,165 @@ const Dashboard = ({ historyOpen, onToggleHistory }) => {
                                         <Typography variant="subtitle1">Page {output.page_number}</Typography>
                                     </AccordionSummary>
                                     <AccordionDetails>
-                                        {Object.entries(output.json_output).map(([key, value]) => (
-                                            <Box key={key} sx={{ mb: 2 }}>
-                                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                                    <Typography variant="subtitle2" sx={{ mr: 1 }}>
-                                                        {key}
+                                        {(() => {
+                                            const structured = output.json_output || {};
+                                            const {
+                                                page_title: latexTitle,
+                                                sub_heading: latexSubHeading,
+                                                page_text: latexBody,
+                                                equations,
+                                                source_text: extractedText,
+                                            } = structured;
+
+                                            const renderSection = (label, value) => {
+                                                if (!value) {
+                                                    return null;
+                                                }
+                                                return (
+                                                    <Box key={label} sx={{ mb: 2 }}>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                                            <Typography variant="subtitle2" sx={{ mr: 1 }}>
+                                                                {label}
+                                                            </Typography>
+                                                            <CopyButton value={value} />
+                                                        </Box>
+                                                        <Paper
+                                                            variant="outlined"
+                                                            sx={{
+                                                                p: 2,
+                                                                backgroundColor: 'background.default',
+                                                            }}
+                                                        >
+                                                            <Typography
+                                                                variant="body2"
+                                                                component="pre"
+                                                                sx={{
+                                                                    whiteSpace: 'pre-wrap',
+                                                                    wordBreak: 'break-word',
+                                                                    m: 0,
+                                                                    fontFamily: 'monospace',
+                                                                }}
+                                                            >
+                                                                {value}
+                                                            </Typography>
+                                                        </Paper>
+                                                    </Box>
+                                                );
+                                            };
+
+                                            const renderedSections = [
+                                                renderSection('page_title', latexTitle),
+                                                renderSection('sub_heading', latexSubHeading),
+                                                renderSection('page_text', latexBody),
+                                            ];
+
+                                            if (equations && typeof equations === 'object' && Object.keys(equations).length > 0) {
+                                                renderedSections.push(
+                                                    <Box key="equations" sx={{ mb: 2 }}>
+                                                        <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                                                            equations
+                                                        </Typography>
+                                                        {Object.entries(equations).map(([eqKey, eqValue]) => {
+                                                            const latexValue =
+                                                                eqValue && typeof eqValue === 'object' ? eqValue.latex : '';
+                                                            const textValue =
+                                                                eqValue && typeof eqValue === 'object' ? eqValue.text : '';
+
+                                                            return (
+                                                                <Paper
+                                                                    key={eqKey}
+                                                                    variant="outlined"
+                                                                    sx={{
+                                                                        p: 2,
+                                                                        backgroundColor: 'background.default',
+                                                                        mb: 1,
+                                                                    }}
+                                                                >
+                                                                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                                                                        <Typography variant="subtitle2" sx={{ mr: 1 }}>
+                                                                            Equation {eqKey}
+                                                                        </Typography>
+                                                                        {latexValue ? <CopyButton value={latexValue} /> : null}
+                                                                    </Box>
+                                                                    {latexValue ? (
+                                                                        <Typography
+                                                                            variant="body2"
+                                                                            component="pre"
+                                                                            sx={{
+                                                                                whiteSpace: 'pre-wrap',
+                                                                                wordBreak: 'break-word',
+                                                                                m: 0,
+                                                                                fontFamily: 'monospace',
+                                                                            }}
+                                                                        >
+                                                                            {latexValue}
+                                                                        </Typography>
+                                                                    ) : null}
+                                                                    {textValue ? (
+                                                                        <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
+                                                                            <Typography
+                                                                                variant="body2"
+                                                                                sx={{
+                                                                                    fontStyle: 'italic',
+                                                                                    mr: 1,
+                                                                                }}
+                                                                            >
+                                                                                {textValue}
+                                                                            </Typography>
+                                                                            <CopyButton value={textValue} />
+                                                                        </Box>
+                                                                    ) : null}
+                                                                </Paper>
+                                                            );
+                                                        })}
+                                                    </Box>,
+                                                );
+                                            }
+
+                                            if (extractedText) {
+                                                renderedSections.push(
+                                                    <Box key="source_text" sx={{ mb: 2 }}>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                                            <Typography variant="subtitle2" sx={{ mr: 1 }}>
+                                                                source_text
+                                                            </Typography>
+                                                            <CopyButton value={extractedText} />
+                                                        </Box>
+                                                        <Paper
+                                                            variant="outlined"
+                                                            sx={{
+                                                                p: 2,
+                                                                backgroundColor: 'background.default',
+                                                                maxHeight: 240,
+                                                                overflow: 'auto',
+                                                            }}
+                                                        >
+                                                            <Typography
+                                                                variant="body2"
+                                                                component="pre"
+                                                                sx={{
+                                                                    whiteSpace: 'pre-wrap',
+                                                                    wordBreak: 'break-word',
+                                                                    m: 0,
+                                                                }}
+                                                            >
+                                                                {extractedText}
+                                                            </Typography>
+                                                        </Paper>
+                                                    </Box>,
+                                                );
+                                            }
+
+                                            if (renderedSections.every((section) => section === null)) {
+                                                return (
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        No structured output available for this page.
                                                     </Typography>
-                                                    <CopyButton value={value} />
-                                                </Box>
-                                                <Paper variant="outlined" sx={{ p: 2, backgroundColor: 'background.default' }}>
-                                                    <Typography
-                                                        variant="body2"
-                                                        sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
-                                                    >
-                                                        {value || '—'}
-                                                    </Typography>
-                                                </Paper>
-                                            </Box>
-                                        ))}
+                                                );
+                                            }
+
+                                            return renderedSections;
+                                        })()}
                                     </AccordionDetails>
                                 </Accordion>
                             ))}

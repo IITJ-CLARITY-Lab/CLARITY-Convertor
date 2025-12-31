@@ -27,9 +27,10 @@ const PdfUpload = ({
     readOnly = false,
 }) => {
     const [selectedFile, setSelectedFile] = useState(null);
-    const [uploadProgress, setUploadProgress] = useState(0);
     const [message, setMessage] = useState('');
+    const [messageSeverity, setMessageSeverity] = useState('info');
     const [error, setError] = useState('');
+    const [isProcessing, setIsProcessing] = useState(false);
     const [convertedInfo, setConvertedInfo] = useState(initialSummary);
     const { authFetch } = useAuth();
 
@@ -41,8 +42,9 @@ const PdfUpload = ({
         setSelectedFile(null);
         setConvertedInfo(null);
         setMessage('');
+        setMessageSeverity('info');
         setError('');
-        setUploadProgress(0);
+        setIsProcessing(false);
     }, []);
 
     const handleFileChange = (event) => {
@@ -51,8 +53,9 @@ const PdfUpload = ({
             setSelectedFile(file);
             setConvertedInfo(null);
             setMessage('');
+            setMessageSeverity('info');
             setError('');
-            setUploadProgress(0);
+            setIsProcessing(false);
         } else {
             setSelectedFile(null);
             setConvertedInfo(null);
@@ -75,9 +78,10 @@ const PdfUpload = ({
         formData.append('model_name', selectedModel);
 
         try {
-            setMessage('Uploading file...');
+            setIsProcessing(true);
+            setMessage('Uploading and converting... this may take a few minutes for large PDFs.');
+            setMessageSeverity('info');
             setError('');
-            setUploadProgress(10);
 
             const response = await authFetch('/upload-pdf/', {
                 method: 'POST',
@@ -85,8 +89,15 @@ const PdfUpload = ({
             });
 
             if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.detail || 'PDF upload failed');
+                let errorMessage = 'PDF upload failed';
+                try {
+                    const errorData = await response.json();
+                    errorMessage = errorData.detail || errorMessage;
+                } catch (parseError) {
+                    // fallback to status text if JSON parsing fails
+                    errorMessage = response.statusText || errorMessage;
+                }
+                throw new Error(errorMessage);
             }
 
             const data = await response.json();
@@ -95,11 +106,10 @@ const PdfUpload = ({
                 modelName: data.model_name || selectedModel,
             };
             setConvertedInfo(info);
-            setMessage('PDF uploaded and processed successfully!');
-            setUploadProgress(100);
             setSelectedFile(null);
-            setMessage('');
-            setUploadProgress(0);
+            setMessageSeverity('success');
+            setMessage('PDF uploaded and processed successfully!');
+            setError('');
 
             if (onUploadComplete) {
                 onUploadComplete({
@@ -115,7 +125,8 @@ const PdfUpload = ({
         } catch (err) {
             setError(err.message);
             setMessage('');
-            setUploadProgress(0);
+        } finally {
+            setIsProcessing(false);
         }
     };
 
@@ -204,19 +215,11 @@ const PdfUpload = ({
                             variant="contained"
                             color="primary"
                             onClick={handleUpload}
-                            disabled={!selectedFile || uploadProgress > 0 || !selectedModel}
+                            disabled={!selectedFile || !selectedModel || isProcessing}
                             sx={{ mt: 3 }}
                         >
                             Upload and Convert
                         </Button>
-                        {uploadProgress > 0 && (
-                            <Box sx={{ width: '100%', mt: 2 }}>
-                                <LinearProgress variant="determinate" value={uploadProgress} />
-                                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                                    {message} {uploadProgress < 100 ? `- ${uploadProgress}%` : ''}
-                                </Typography>
-                            </Box>
-                        )}
                     </>
                 ) : (
                     <Box sx={{ width: '100%' }}>
@@ -258,15 +261,23 @@ const PdfUpload = ({
                         Fetching available models...
                     </Typography>
                 )}
-                {error && (
-                    <Typography color="error" variant="body2" sx={{ mt: 2 }}>
-                        {error}
-                    </Typography>
+                {isProcessing && (
+                    <Box sx={{ width: '100%', mt: 2 }}>
+                        <LinearProgress />
+                        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                            Conversion in progress... keep this tab open. Large PDFs can take several minutes.
+                        </Typography>
+                    </Box>
                 )}
-                {message && uploadProgress === 0 && !convertedInfo && (
-                    <Typography variant="body2" color="primary" sx={{ mt: 2 }}>
+                {error && (
+                    <Alert severity="error" sx={{ width: '100%', mt: 2 }}>
+                        {error}
+                    </Alert>
+                )}
+                {message && (
+                    <Alert severity={messageSeverity} sx={{ width: '100%', mt: 2 }}>
                         {message}
-                    </Typography>
+                    </Alert>
                 )}
             </Box>
         </Container>

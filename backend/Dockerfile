@@ -1,11 +1,16 @@
-# Use an official Python runtime as a parent image
-FROM python:3.9-slim-buster
+# Use an official Python runtime with maintained Debian sources
+FROM python:3.11-slim
 
 # Set the working directory in the container
 WORKDIR /app
 
 # Copy the requirements file into the container at /app
 COPY ./requirements.txt /app/requirements.txt
+
+# Install system dependencies (Poppler for pdf2image)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends poppler-utils \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install any needed packages specified in requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
