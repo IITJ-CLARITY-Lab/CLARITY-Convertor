@@ -28,7 +28,7 @@ const ChangePassword = () => {
         }
 
         try {
-            const response = await authFetch('http://localhost:8000/users/change-password', {
+            const response = await authFetch('/users/change-password', {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',

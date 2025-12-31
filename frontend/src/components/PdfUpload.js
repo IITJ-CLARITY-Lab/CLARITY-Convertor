@@ -79,7 +79,7 @@ const PdfUpload = ({
             setError('');
             setUploadProgress(10);
 
-            const response = await authFetch('http://localhost:8000/upload-pdf/', {
+            const response = await authFetch('/upload-pdf/', {
                 method: 'POST',
                 body: formData,
             });

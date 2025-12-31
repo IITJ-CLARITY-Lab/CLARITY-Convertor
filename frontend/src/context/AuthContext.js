@@ -1,6 +1,8 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import { jwtDecode } from 'jwt-decode';
 
+import { getApiUrl } from '../config';
+
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
@@ -50,7 +52,8 @@ export const AuthProvider = ({ children }) => {
             if (token) {
                 headers.Authorization = `Bearer ${token}`;
             }
-            const response = await fetch(url, { ...options, headers });
+            const requestUrl = url.startsWith('http') ? url : getApiUrl(url);
+            const response = await fetch(requestUrl, { ...options, headers });
             if (response.status === 401 || response.status === 403) {
                 logout();
                 window.location.href = '/login';

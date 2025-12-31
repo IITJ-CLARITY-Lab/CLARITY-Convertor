@@ -30,7 +30,7 @@ const AdminPanel = () => {
         setLoading(true);
         setError('');
         try {
-            const response = await authFetch('http://localhost:8000/admin/users');
+            const response = await authFetch('/admin/users');
             if (!response.ok) {
                 const errorData = await response.json();
                 throw new Error(errorData.detail || 'Failed to fetch users');
@@ -58,7 +58,7 @@ const AdminPanel = () => {
     const handleToggleActive = async (userId, isActive) => {
         setError('');
         try {
-            const response = await authFetch(`http://localhost:8000/admin/users/${userId}/activate`, {
+            const response = await authFetch(`/admin/users/${userId}/activate`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -81,7 +81,7 @@ const AdminPanel = () => {
     const handleRoleChange = async (targetUser, nextRole) => {
         setError('');
         try {
-            const response = await authFetch(`http://localhost:8000/admin/users/${targetUser.id}`, {
+            const response = await authFetch(`/admin/users/${targetUser.id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -109,7 +109,7 @@ const AdminPanel = () => {
         }
         setError('');
         try {
-            const response = await authFetch(`http://localhost:8000/admin/users/${userId}`, {
+            const response = await authFetch(`/admin/users/${userId}`, {
                 method: 'DELETE',
             });
             if (!response.ok) {

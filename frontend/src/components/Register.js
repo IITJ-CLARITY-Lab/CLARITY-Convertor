@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { TextField, Button, Typography, Container, Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { getApiUrl } from '../config';
+
 const Register = () => {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
@@ -16,7 +18,7 @@ const Register = () => {
         setSuccess('');
 
         try {
-            const response = await fetch('http://localhost:8000/register', {
+            const response = await fetch(getApiUrl('/register'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

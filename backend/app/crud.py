@@ -54,12 +54,24 @@ def create_initial_admin_user(db: Session):
         db.refresh(db_admin)
         print(f"Admin user '{admin_username}' created.")
     else:
+        updated = False
         if not verify_password(admin_password, db_admin.password_hash):
             db_admin.password_hash = get_password_hash(admin_password)
+            updated = True
+        if not db_admin.is_active:
+            db_admin.is_active = True
+            updated = True
+        if db_admin.role != "admin":
+            db_admin.role = "admin"
+            updated = True
+        if db_admin.email != admin_email:
+            db_admin.email = admin_email
+            updated = True
+        if updated:
             db.add(db_admin)
             db.commit()
             db.refresh(db_admin)
-            print(f"Admin user '{admin_username}' password updated.")
+            print(f"Admin user '{admin_username}' updated.")
         else:
             print(f"Admin user '{admin_username}' already exists.")
 

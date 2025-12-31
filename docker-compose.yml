@@ -31,7 +31,10 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_BASE_URL: /api
     depends_on:
       backend:
         condition: service_started

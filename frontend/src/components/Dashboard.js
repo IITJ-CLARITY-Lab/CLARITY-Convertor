@@ -84,7 +84,7 @@ const Dashboard = ({ historyOpen, onToggleHistory }) => {
             setLoadingOutputs(true);
             setError('');
             try {
-                const response = await authFetch(`http://localhost:8000/conversions/${sessionId}`);
+                const response = await authFetch(`/conversions/${sessionId}`);
                 if (!response.ok) {
                     const errorData = await response.json();
                     throw new Error(errorData.detail || 'Failed to load conversion details');
@@ -119,7 +119,7 @@ const Dashboard = ({ historyOpen, onToggleHistory }) => {
             setLoadingSessions(true);
             setError('');
             try {
-                const response = await authFetch('http://localhost:8000/conversions');
+                const response = await authFetch('/conversions');
                 if (!response.ok) {
                     const errorData = await response.json();
                     throw new Error(errorData.detail || 'Failed to load conversions');
@@ -162,7 +162,7 @@ const Dashboard = ({ historyOpen, onToggleHistory }) => {
             setModelsLoading(true);
             setModelsError('');
             try {
-                const response = await authFetch('http://localhost:8000/ollama/models');
+                const response = await authFetch('/ollama/models');
                 if (!response.ok) {
                     const errorData = await response.json();
                     throw new Error(errorData.detail || 'Failed to fetch models');
@@ -227,7 +227,7 @@ const Dashboard = ({ historyOpen, onToggleHistory }) => {
         }
         setError('');
         try {
-            const response = await authFetch(`http://localhost:8000/conversions/${sessionId}`, {
+            const response = await authFetch(`/conversions/${sessionId}`, {
                 method: 'DELETE',
             });
             if (!response.ok) {

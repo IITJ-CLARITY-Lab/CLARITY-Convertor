@@ -29,7 +29,7 @@ Adjust variables in `docker-compose.yml` if you need custom secrets or database 
 
 ## 4. Build and Run
 ```bash
-sudo docker compose up -d --build
+docker compose up -d --build
 ```
 Services start under the default ports:
 - Frontend (nginx) &rarr; `0.0.0.0:3000`
@@ -38,7 +38,7 @@ Services start under the default ports:
 
 Check status:
 ```bash
-sudo docker compose ps
+docker compose ps
 ```
 
 ## 5. Expose the Application
@@ -70,9 +70,9 @@ Then update DNS or load balancer rules accordingly.
 - Log in with the seeded admin account (`lakshay` / `1312`), then update the password immediately.
 
 ## 7. Maintenance
-- Stop the stack: `sudo docker compose down`
-- Tail logs: `sudo docker compose logs -f backend frontend`
-- Update the app: pull latest code, then `sudo docker compose up -d --build`
+- Stop the stack: `docker compose down`
+- Tail logs: `docker compose logs -f backend frontend`
+- Update the app: pull latest code, then `docker compose up -d --build`
 - Backup data: archive the `backend/uploads/` directory and dump Postgres (`docker compose exec db pg_dump -U user clarity_db > clarity_db.sql`).
 
 ## 8. Hardening Tips
