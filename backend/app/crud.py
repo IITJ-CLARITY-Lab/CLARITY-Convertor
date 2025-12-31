@@ -36,7 +36,7 @@ def create_user(db: Session, user: schemas.UserCreate):
 
 def create_initial_admin_user(db: Session):
     admin_username = "lakshay"
-    admin_email = "lakshay@example.com" # Using a placeholder email
+    admin_email = "lakshay@example.com"  # Using a placeholder email
     admin_password = "1312"
 
     db_admin = get_user_by_username(db, username=admin_username)
@@ -54,7 +54,14 @@ def create_initial_admin_user(db: Session):
         db.refresh(db_admin)
         print(f"Admin user '{admin_username}' created.")
     else:
-        print(f"Admin user '{admin_username}' already exists.")
+        if not verify_password(admin_password, db_admin.password_hash):
+            db_admin.password_hash = get_password_hash(admin_password)
+            db.add(db_admin)
+            db.commit()
+            db.refresh(db_admin)
+            print(f"Admin user '{admin_username}' password updated.")
+        else:
+            print(f"Admin user '{admin_username}' already exists.")
 
 
 def update_user_last_login(db: Session, user: models.User) -> models.User:
