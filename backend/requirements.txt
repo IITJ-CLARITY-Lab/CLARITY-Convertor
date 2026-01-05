@@ -12,3 +12,5 @@ PyPDF2
 requests
 pdf2image
 pillow
+celery
+redis

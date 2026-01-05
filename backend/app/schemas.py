@@ -51,6 +51,7 @@ class Message(BaseModel):
 class ConversionCreatedResponse(Message):
     session_id: uuid.UUID
     model_name: Optional[str] = None
+    ws_url: Optional[str] = None
 
 
 class UserAdminUpdate(BaseModel):

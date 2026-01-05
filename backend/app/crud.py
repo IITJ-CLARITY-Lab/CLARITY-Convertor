@@ -151,12 +151,12 @@ def create_conversion_session(
 def add_page_output(
     db: Session,
     *,
-    session: models.ConversionSession,
+    session_id: uuid.UUID,
     page_number: int,
     json_output: dict,
 ) -> models.PageOutput:
     page_output = models.PageOutput(
-        session_id=session.id,
+        session_id=session_id,
         page_number=page_number,
         json_output=json_output,
     )
@@ -164,6 +164,25 @@ def add_page_output(
     db.commit()
     db.refresh(page_output)
     return page_output
+
+
+def update_conversion_session_status(db: Session, session_id: uuid.UUID, status: str) -> Optional[models.ConversionSession]:
+    session = db.query(models.ConversionSession).filter(models.ConversionSession.id == session_id).first()
+    if session:
+        session.status = status
+        db.commit()
+        db.refresh(session)
+    return session
+
+
+def update_conversion_session_pages(db: Session, session_id: uuid.UUID, total_pages: int) -> Optional[models.ConversionSession]:
+    session = db.query(models.ConversionSession).filter(models.ConversionSession.id == session_id).first()
+    if session:
+        session.total_pages = total_pages
+        db.commit()
+        db.refresh(session)
+    return session
+
 
 
 def get_user_conversion_sessions(db: Session, user_id: uuid.UUID) -> List[models.ConversionSession]:
