@@ -14,3 +14,4 @@ pdf2image
 pillow
 celery
 redis
+uvicorn[standard]
